@@ -60,7 +60,7 @@ export default function Navbar() {
           </div>
           <span className="font-mono text-sm text-text-primary">
             <span className="text-accent-green">{'>'}</span>
-            <span className="text-text-secondary">{personalInfo.fullName}</span>
+            <span className="text-text-secondary">{personalInfo.shortName}</span>
           </span>
         </button>
 
