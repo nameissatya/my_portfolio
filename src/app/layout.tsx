@@ -1,38 +1,66 @@
 import type { Metadata, Viewport } from 'next'
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google'
 import '@/styles/globals.css'
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-sans',
+  display: 'swap',
+})
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-display',
+  display: 'swap',
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+})
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
+  themeColor: '#060b18',
 }
 
 export const metadata: Metadata = {
-  title: 'Venkata Satyanarayana Agravarapu | Full Stack Developer',
+  metadataBase: new URL('https://nameissatya.vercel.app'),
+  title: 'Venkata Satyanarayana Agravarapu | Full-Stack Software Engineer (SDE I)',
   description:
-    'Full Stack Developer with 3.6 years of experience building enterprise applications with .NET Core and React. Passionate about clean architecture, performance optimization, and delivering scalable products.',
+    'Experienced Full-Stack Developer (4+ years) specializing in C#, ASP.NET Core, React.js, Next.js, TypeScript, and SQL Server. Explore production experience, GitHub projects, and case studies.',
   keywords: [
     'Venkata Satyanarayana Agravarapu',
     'Full Stack Developer',
-    '.NET Core Developer',
+    'Software Development Engineer I',
+    'ASP.NET Core Developer',
+    'C# Developer',
     'React Developer',
-    'Software Engineer',
-    'TypeScript',
     'Next.js',
+    'TypeScript',
+    'SQL Server',
   ],
-  authors: [{ name: 'Venkata Satyanarayana Agravarapu' }],
+  authors: [{ name: 'Venkata Satyanarayana Agravarapu', url: 'https://nameissatya.vercel.app' }],
   creator: 'Venkata Satyanarayana Agravarapu',
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    title: 'Venkata Satyanarayana Agravarapu | Full Stack Developer',
-    description: 'Full Stack Developer specializing in .NET Core and React. 3.6 years of building scalable products.',
-    siteName: 'VSA Portfolio',
+    url: 'https://nameissatya.vercel.app',
+    title: 'Venkata Satyanarayana Agravarapu | Full-Stack Software Engineer',
+    description:
+      '4+ years building scalable web applications with C#, ASP.NET Core, React.js, Next.js, TypeScript, and SQL Server.',
+    siteName: 'Venkata Satyanarayana Agravarapu Portfolio',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Venkata Satyanarayana Agravarapu | Full Stack Developer',
-    description: 'Full Stack Developer specializing in .NET Core and React.',
+    title: 'Venkata Satyanarayana Agravarapu | Full-Stack Software Engineer',
+    description:
+      'Experienced Full-Stack Developer (4+ years) · C#, ASP.NET Core, React.js, Next.js, SQL Server.',
   },
   robots: {
     index: true,
@@ -49,15 +77,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Syne:wght@400..800&family=Inter:wght@300;400;500;600&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html
+      lang="en"
+      className={`${inter.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="bg-bg-primary text-text-primary antialiased">{children}</body>
     </html>
   )

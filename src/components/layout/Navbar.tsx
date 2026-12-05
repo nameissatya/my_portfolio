@@ -1,15 +1,16 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { personalInfo } from '@/lib/utils'
-import { Menu, X, Terminal } from 'lucide-react'
+import Link from 'next/link'
+import { personalInfo } from '@/data/portfolio'
+import { Menu, X, Terminal, FileText, ArrowUpRight } from 'lucide-react'
 
 const navLinks = [
   { href: '#about', label: 'About' },
   { href: '#skills', label: 'Skills' },
   { href: '#experience', label: 'Experience' },
   { href: '#projects', label: 'Projects' },
-  { href: '#stack', label: 'Tech Stack' },
+  { href: '#github', label: 'GitHub' },
   { href: '#contact', label: 'Contact' },
 ]
 
@@ -20,19 +21,30 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50)
+      setScrolled(window.scrollY > 36)
 
-      const sections = navLinks.map((l) => l.href.replace('#', ''))
-      for (const section of sections.reverse()) {
+      const sections = navLinks.map((l) => l.href.slice(1))
+      let current = ''
+      for (const section of sections) {
         const el = document.getElementById(section)
-        if (el && window.scrollY >= el.offsetTop - 120) {
-          setActiveSection(section)
-          break
+        if (el && window.scrollY >= el.offsetTop - 140) {
+          current = section
         }
       }
+      setActiveSection(current)
     }
-    window.addEventListener('scroll', handleScroll)
+
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
   const handleNavClick = (href: string) => {
@@ -43,88 +55,130 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`no-print fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-bg-primary/90 backdrop-blur-md border-b border-border-subtle shadow-lg shadow-black/20'
-          : 'bg-transparent'
+          ? 'bg-bg-primary/90 backdrop-blur-md border-b border-border-subtle shadow-lg shadow-black/30'
+          : 'bg-bg-primary/60 backdrop-blur-sm border-b border-transparent'
       }`}
     >
-      <nav className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-        {/* Logo */}
+      <nav
+        aria-label="Primary Navigation"
+        className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4"
+      >
         <button
+          type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="flex items-center gap-2 group"
+          className="flex items-center gap-2.5 group shrink-0"
+          aria-label="Scroll to top"
         >
-          <div className="w-8 h-8 rounded border border-accent-green/50 flex items-center justify-center bg-accent-green/10 group-hover:bg-accent-green/20 transition-all duration-300">
-            <Terminal size={14} className="text-accent-green" />
-          </div>
-          <span className="font-mono text-sm text-text-primary">
-            <span className="text-accent-green">{'>'}</span>
-            <span className="text-text-secondary">{personalInfo.shortName}</span>
+          <span className="w-8 h-8 rounded-lg border border-accent-cyan/40 flex items-center justify-center bg-accent-cyan/10 group-hover:bg-accent-cyan/20 transition-colors">
+            <Terminal size={15} className="text-accent-cyan" aria-hidden="true" />
+          </span>
+          <span className="font-mono text-sm font-semibold text-text-primary">
+            <span className="text-accent-cyan">&gt;</span> {personalInfo.shortName}
           </span>
         </button>
 
-        {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-1">
+        {/* Desktop Links (lg+ prevents 768px tablet wrapping) */}
+        <div className="hidden lg:flex items-center gap-1">
           {navLinks.map((link) => {
-            const isActive = activeSection === link.href.replace('#', '')
+            const isActive = activeSection === link.href.slice(1)
             return (
-              <button
+              <a
                 key={link.href}
-                onClick={() => handleNavClick(link.href)}
-                className={`relative px-3 py-1.5 font-mono text-xs transition-all duration-200 rounded ${
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault()
+                  handleNavClick(link.href)
+                }}
+                className={`px-3 py-1.5 font-mono text-xs rounded-md transition-colors ${
                   isActive
-                    ? 'text-accent-green'
-                    : 'text-text-secondary hover:text-text-primary'
+                    ? 'text-accent-cyan bg-accent-cyan/10'
+                    : 'text-text-secondary hover:text-text-primary hover:bg-bg-tertiary/70'
                 }`}
               >
-                {isActive && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 bg-accent-green rounded-r-full" />
-                )}
-                <span className="text-text-muted mr-1">{'/'}</span>
                 {link.label}
-              </button>
+              </a>
             )
           })}
+
+          <div className="h-4 w-px bg-border-subtle mx-2" aria-hidden="true" />
+
+          <Link
+            href="/resume"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs text-text-secondary hover:text-text-primary border border-border-subtle hover:border-border-hover rounded-md transition-colors"
+          >
+            <FileText size={13} aria-hidden="true" />
+            Resume
+          </Link>
+
           <a
             href={personalInfo.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-4 px-4 py-1.5 font-mono text-xs border border-accent-green/50 text-accent-green rounded hover:bg-accent-green/10 transition-all duration-200"
+            className="ml-1.5 inline-flex items-center gap-1 px-3.5 py-1.5 font-mono text-xs font-medium bg-accent-cyan/10 border border-accent-cyan/40 text-accent-cyan rounded-md hover:bg-accent-cyan/20 transition-colors"
           >
-            GitHub ↗
+            GitHub
+            <ArrowUpRight size={13} aria-hidden="true" />
           </a>
         </div>
 
-        {/* Mobile Menu Toggle */}
-        <button
-          className="md:hidden text-text-secondary hover:text-text-primary p-1"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle menu"
-        >
-          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        {/* Tablet & Mobile Toggle */}
+        <div className="flex lg:hidden items-center gap-2">
+          <Link
+            href="/resume"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 font-mono text-xs text-accent-cyan border border-accent-cyan/30 rounded-md hover:bg-accent-cyan/10 transition-colors"
+          >
+            <FileText size={12} aria-hidden="true" />
+            Resume
+          </Link>
+          <button
+            type="button"
+            className="p-2 rounded-md text-text-secondary hover:text-text-primary hover:bg-bg-tertiary transition-colors"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </nav>
 
-      {/* Mobile Menu */}
+      {/* Mobile / Tablet Drawer */}
       {mobileOpen && (
-        <div className="md:hidden bg-bg-secondary/95 backdrop-blur-md border-b border-border-subtle">
-          <div className="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-1">
+        <div className="lg:hidden bg-bg-secondary/95 backdrop-blur-md border-b border-border-subtle">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col gap-1">
             {navLinks.map((link) => (
-              <button
+              <a
                 key={link.href}
-                onClick={() => handleNavClick(link.href)}
-                className="text-left px-3 py-2.5 font-mono text-sm text-text-secondary hover:text-accent-green transition-colors duration-200 border-l-2 border-transparent hover:border-accent-green"
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault()
+                  handleNavClick(link.href)
+                }}
+                className="px-3 py-2.5 font-mono text-sm text-text-secondary hover:text-accent-cyan hover:bg-bg-tertiary/60 rounded-md transition-colors"
               >
-                <span className="text-text-muted mr-2">{'>'}</span>
+                <span className="text-accent-cyan mr-2">&gt;</span>
                 {link.label}
-              </button>
+              </a>
             ))}
-            <div className="pt-2 mt-2 border-t border-border-subtle flex gap-3">
-              <a href={personalInfo.github} target="_blank" rel="noopener noreferrer"
-                className="font-mono text-xs text-accent-green hover:underline">GitHub ↗</a>
-              <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer"
-                className="font-mono text-xs text-accent-cyan hover:underline">LinkedIn ↗</a>
+            <div className="pt-3 mt-2 border-t border-border-subtle flex flex-wrap items-center gap-4 px-3">
+              <a
+                href={personalInfo.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-xs text-accent-cyan hover:underline inline-flex items-center gap-1"
+              >
+                GitHub <ArrowUpRight size={12} aria-hidden="true" />
+              </a>
+              <a
+                href={personalInfo.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-xs text-text-secondary hover:text-accent-cyan hover:underline inline-flex items-center gap-1"
+              >
+                LinkedIn <ArrowUpRight size={12} aria-hidden="true" />
+              </a>
             </div>
           </div>
         </div>
